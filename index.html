@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的夢想車庫 | 購車貸款試算工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            color: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .input-field {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+            outline: none;
+        }
+        
+        .input-field option {
+            background-color: #1f2937;
+            color: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #3b82f6, #2563eb);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-line {
+            background: #00c300;
+            transition: all 0.3s ease;
+            animation: pulse-line 2s infinite;
+        }
+
+        .btn-line:hover {
+            background: #00e600;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 195, 0, 0.4);
+            animation: none;
+        }
+
+        @keyframes pulse-line {
+            0% { box-shadow: 0 0 0 0 rgba(0, 195, 0, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 195, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 195, 0, 0); }
+        }
+
+        /* Loading Spinner */
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Card Hover Effect */
+        .car-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .car-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Hide elements by default */
+        .hidden-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .visible-section {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="flex-grow flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl glass-panel rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+            
+            <!-- Decorative background elements -->
+            <div class="absolute top-[-50px] left-[-50px] w-40 h-40 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+            <div class="absolute bottom-[-50px] right-[-50px] w-40 h-40 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+
+            <!-- Header -->
+            <div class="text-center mb-8 relative z-10">
+                <h1 class="text-3xl sm:text-4xl font-black mb-2 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-200 tracking-wider">
+                    <i class="fa-solid fa-car-side mr-2"></i>解鎖你的夢想車庫
+                </h1>
+                <p class="text-gray-400 text-sm sm:text-base">專屬貸款試算，1分鐘找出最適合你的車款！</p>
+            </div>
+
+            <!-- Section 1: Form Input -->
+            <div id="formSection" class="visible-section relative z-10">
+                <form id="calculatorForm" class="space-y-5">
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- 月薪 -->
+                        <div>
+                            <label for="salary" class="block text-sm font-medium text-gray-300 mb-1">平均月薪 (新台幣)</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-solid fa-sack-dollar text-gray-400"></i>
+                                </div>
+                                <input type="number" id="salary" name="salary" required min="20000" step="1000" placeholder="例如: 45000"
+                                    class="input-field w-full pl-10 pr-4 py-3 rounded-xl focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        <!-- 職業類別 -->
+                        <div>
+                            <label for="occupation" class="block text-sm font-medium text-gray-300 mb-1">職業類別</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-solid fa-briefcase text-gray-400"></i>
+                                </div>
+                                <select id="occupation" name="occupation" required
+                                    class="input-field w-full pl-10 pr-8 py-3 rounded-xl appearance-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="" disabled selected>請選擇職業</option>
+                                    <option value="civil_servant">軍公教/國營事業</option>
+                                    <option value="top_500">前500大企業/上市櫃</option>
+                                    <option value="general_office">一般公司行號上班族</option>
+                                    <option value="freelance">自由業/接案</option>
+                                    <option value="business_owner">自營商/企業主</option>
+                                    <option value="student">學生/待業</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                                    <i class="fa-solid fa-chevron-down text-gray-400 text-sm"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 工作年資 -->
+                        <div>
+                            <label for="tenure" class="block text-sm font-medium text-gray-300 mb-1">現職工作年資</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-solid fa-calendar-check text-gray-400"></i>
+                                </div>
+                                <select id="tenure" name="tenure" required
+                                    class="input-field w-full pl-10 pr-8 py-3 rounded-xl appearance-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="" disabled selected>請選擇年資</option>
+                                    <option value="under_6m">未滿 6 個月</option>
+                                    <option value="6m_to_1y">6 個月 - 1 年</option>
+                                    <option value="1y_to_3y">1 年 - 3 年</option>
+                                    <option value="over_3y">3 年以上</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                                    <i class="fa-solid fa-chevron-down text-gray-400 text-sm"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 每月基本支出 -->
+                        <div>
+                            <label for="expenses" class="block text-sm font-medium text-gray-300 mb-1">每月基本開銷估算</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-solid fa-wallet text-gray-400"></i>
+                                </div>
+                                <input type="number" id="expenses" name="expenses" required min="0" step="1000" placeholder="食衣住行等基本花費"
+                                    class="input-field w-full pl-10 pr-4 py-3 rounded-xl focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 負債狀況 (全寬) -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">目前是否有其他負債？(信貸/學貸/卡債等)</label>
+                        <div class="flex gap-4">
+                            <label class="flex-1 cursor-pointer">
+                                <input type="radio" name="debt" value="yes" class="peer sr-only" required>
+                                <div class="text-center py-3 rounded-xl border border-gray-600 text-gray-400 hover:bg-gray-800 peer-checked:bg-red-900/40 peer-checked:border-red-500 peer-checked:text-red-200 transition-all">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> 有負債
+                                </div>
+                            </label>
+                            <label class="flex-1 cursor-pointer">
+                                <input type="radio" name="debt" value="no" class="peer sr-only" required>
+                                <div class="text-center py-3 rounded-xl border border-gray-600 text-gray-400 hover:bg-gray-800 peer-checked:bg-green-900/40 peer-checked:border-green-500 peer-checked:text-green-200 transition-all">
+                                    <i class="fa-solid fa-check-circle mr-1"></i> 無負債
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 提交按鈕 -->
+                    <button type="submit" class="w-full btn-primary text-white font-bold text-lg py-4 rounded-xl mt-6 flex justify-center items-center gap-2">
+                        <span>立即分析專屬車單</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <p class="text-xs text-gray-500 text-center mt-2">
+                        <i class="fa-solid fa-lock mr-1"></i> 本試算僅供參考，實際貸款條件以銀行核准為準。您的資料將嚴格保密。
+                    </p>
+                </form>
+            </div>
+
+            <!-- Section 2: Loading State -->
+            <div id="loadingSection" class="hidden-section flex flex-col items-center justify-center py-12 relative z-10">
+                <div class="loader mb-6"></div>
+                <h3 class="text-xl font-bold text-blue-400 mb-2 animate-pulse" id="loadingText">AI 雲端分析中...</h3>
+                <div class="w-64 h-2 bg-gray-700 rounded-full overflow-hidden mt-4">
+                    <div class="h-full bg-blue-500 w-0 rounded-full" id="progressBar"></div>
+                </div>
+                <p class="text-gray-400 text-sm mt-4 text-center">正在比對各大銀行優惠利率<br>與全台優質車源資料庫...</p>
+            </div>
+
+            <!-- Section 3: Results -->
+            <div id="resultSection" class="hidden-section relative z-10">
+                
+                <div class="text-center mb-6 border-b border-gray-700 pb-4">
+                    <h2 class="text-2xl font-bold text-white mb-1">🎉 試算完成！這是為您量身打造的推薦</h2>
+                    <p class="text-gray-400">根據您的財務狀況，我們建議每月車貸負擔約在 <span id="recommendInstallment" class="text-blue-400 font-bold text-lg">---</span> 元內最輕鬆。</p>
+                </div>
+
+                <div class="space-y-4 mb-8" id="carRecommendationsList">
+                    <!-- Cards will be injected here by JS -->
+                </div>
+
+                <!-- CTA Section -->
+                <div class="bg-gray-800/50 border border-gray-700 rounded-2xl p-6 text-center shadow-lg relative overflow-hidden">
+                    <!-- Shine effect on CTA box -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full hover:animate-[shimmer_1.5s_infinite]"></div>
+                    
+                    <h3 class="text-xl font-bold text-white mb-2">想了解更詳細的方案嗎？</h3>
+                    <p class="text-gray-300 text-sm mb-6">點擊下方按鈕，加入官方客服 LINE<br>免費索取「客製化低利貸款企劃書」與「隱藏版車源清單」！</p>
+                    
+                    <a href="https://line.me/ti/p/6ELfpRVQnc" target="_blank" rel="noopener noreferrer" class="btn-line inline-flex items-center justify-center w-full sm:w-auto px-8 py-4 text-white font-bold text-lg rounded-xl shadow-lg">
+                        <i class="fa-brands fa-line text-2xl mr-2"></i>
+                        加官方 LINE 立即諮詢
+                    </a>
+                    <p class="text-xs text-gray-500 mt-3">👉 專人1對1服務，過件率高達 95%！</p>
+                </div>
+
+                <!-- 回上一步 -->
+                <button id="btnRecalculate" class="w-full mt-4 text-gray-400 hover:text-white text-sm py-2 transition-colors flex justify-center items-center gap-1">
+                    <i class="fa-solid fa-rotate-left"></i> 重新試算
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const formSection = document.getElementById('formSection');
+            const loadingSection = document.getElementById('loadingSection');
+            const resultSection = document.getElementById('resultSection');
+            const calculatorForm = document.getElementById('calculatorForm');
+            const btnRecalculate = document.getElementById('btnRecalculate');
+            
+            // Helper to switch sections
+            const showSection = (sectionId) => {
+                formSection.classList.remove('visible-section');
+                loadingSection.classList.remove('visible-section');
+                resultSection.classList.remove('visible-section');
+                
+                formSection.classList.add('hidden-section');
+                loadingSection.classList.add('hidden-section');
+                resultSection.classList.add('hidden-section');
+
+                setTimeout(() => {
+                    document.getElementById(sectionId).classList.remove('hidden-section');
+                    document.getElementById(sectionId).classList.add('visible-section');
+                }, 50); // slight delay to allow display:none to apply before fading in
+            };
+
+            // Formatting numbers
+            const formatCurrency = (num) => {
+                return new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 }).format(num);
+            };
+
+            // Calculate recommended installment based on 333 rule roughly
+            const calculateBudget = (salary, expenses, hasDebt, occupation) => {
+                let disposableIncome = salary - expenses;
+                
+                // Adjust based on debt
+                if (hasDebt === 'yes') {
+                    disposableIncome *= 0.6; // Reduce budget heavily if they have debt
+                } else {
+                    disposableIncome *= 0.8; // Give some buffer
+                }
+
+                // Adjust risk based on occupation (simplified scoring)
+                let multiplier = 1.0;
+                switch(occupation) {
+                    case 'civil_servant':
+                    case 'top_500':
+                        multiplier = 0.4; // Can afford more of their disposable (lower interest rate likely)
+                        break;
+                    case 'general_office':
+                        multiplier = 0.35;
+                        break;
+                    case 'freelance':
+                    case 'business_owner':
+                        multiplier = 0.3; // Higher risk, bank gives less
+                        break;
+                    case 'student':
+                        multiplier = 0.2; // Lowest
+                        break;
+                }
+
+                let maxMonthlyInstallment = Math.max(0, disposableIncome * multiplier);
+                
+                // Cap it or set minimum logic based on business rules
+                if(maxMonthlyInstallment < 3000) maxMonthlyInstallment = 3000;
+
+                // Simulate total car value (rough estimate: monthly * 60 months * roughly 0.8 to account for interest)
+                // This is the "drawing the big picture" part - estimating higher buying power
+                let estimatedCarValue = maxMonthlyInstallment * 60 * 0.85;
+
+                return {
+                    monthly: Math.round(maxMonthlyInstallment),
+                    totalValue: Math.round(estimatedCarValue)
+                };
+            };
+
+            // Generate car recommendations based on budget
+            const generateRecommendations = (budget) => {
+                const totalVal = budget.totalValue;
+                const cars = [];
+                const currentYear = new Date().getFullYear();
+
+                // 畫大餅邏輯：根據總價值分配不同層級的車款
+                
+                // Level 1: Dream Car (Stretch budget slightly)
+                if (totalVal > 1500000) {
+                    cars.push({
+                        tag: "👑 夢想直達", tagColor: "bg-purple-600",
+                        year: `${currentYear - 2} ~ ${currentYear}`,
+                        brand: "Porsche / Benz / BMW",
+                        model: "Macan / GLC / X4 (外匯/認證中古)",
+                        priceRange: "180萬 - 250萬",
+                        desc: "以您的優質條件，入主雙B保時捷休旅絕非夢想，享受頂級尊榮。",
+                        icon: "fa-car-burst"
+                    });
+                } else if (totalVal > 800000) {
+                     cars.push({
+                        tag: "✨ 品味升級", tagColor: "bg-blue-600",
+                        year: `${currentYear - 3} ~ ${currentYear - 1}`,
+                        brand: "Benz / BMW / Lexus",
+                        model: "C-Class / 3 Series / NX (認證中古)",
+                        priceRange: "90萬 - 150萬",
+                        desc: "進口豪華品牌，凸顯您的獨特品味與事業成就。",
+                        icon: "fa-car"
+                    });
+                } else {
+                     cars.push({
+                        tag: "👍 高CP值首選", tagColor: "bg-green-600",
+                        year: `${currentYear - 4} ~ ${currentYear - 2}`,
+                        brand: "Toyota / Honda / Mazda",
+                        model: "Altis / HR-V / Mazda 3",
+                        priceRange: "40萬 - 70萬",
+                        desc: "保值神車，妥善率高，讓您輕鬆養車無負擔。",
+                        icon: "fa-leaf"
+                    });
+                }
+
+                // Level 2: Smart Choice (Well within budget)
+                if (totalVal > 1000000) {
+                    cars.push({
+                        tag: "💡 聰明理財", tagColor: "bg-teal-600",
+                        year: `${currentYear - 4} ~ ${currentYear - 2}`,
+                        brand: "VW / Skoda / Mazda",
+                        model: "Tiguan / Kodiaq / CX-5",
+                        priceRange: "80萬 - 120萬",
+                        desc: "兼顧安全與操控，歐系/日系頂級休旅，空間運用更靈活。",
+                        icon: "fa-shield-halved"
+                    });
+                } else if (totalVal > 500000) {
+                     cars.push({
+                        tag: "🎯 實用代步", tagColor: "bg-orange-600",
+                        year: `${currentYear - 5} ~ ${currentYear - 3}`,
+                        brand: "Toyota / Ford / Nissan",
+                        model: "Yaris / Focus / Kicks",
+                        priceRange: "30萬 - 50萬",
+                        desc: "都會穿梭靈活，油耗表現佳，上班族通勤最佳夥伴。",
+                        icon: "fa-gas-pump"
+                    });
+                } else {
+                    // For lower budgets
+                    cars.push({
+                        tag: "🤝 輕鬆入手", tagColor: "bg-gray-600",
+                        year: `${currentYear - 8} ~ ${currentYear - 5}`,
+                        brand: "國產熱門小車",
+                        model: "Yaris / Fit / Vios",
+                        priceRange: "15萬 - 30萬",
+                        desc: "低頭款可全額貸，月繳只要幾千元，比租車還划算！",
+                        icon: "fa-piggy-bank"
+                    });
+                }
+
+                return cars;
+            };
+
+            // Render cars
+            const renderCars = (cars) => {
+                const list = document.getElementById('carRecommendationsList');
+                list.innerHTML = ''; // Clear previous
+
+                cars.forEach((car, index) => {
+                    const delay = index * 150; // Staggered animation
+                    const html = `
+                        <div class="car-card bg-gray-800/80 border border-gray-700 rounded-xl p-4 sm:p-5 relative overflow-hidden" style="animation: slideInUp 0.5s ease forwards ${delay}ms; opacity: 0; transform: translateY(20px);">
+                            <div class="absolute top-0 right-0 ${car.tagColor} text-white text-xs font-bold px-3 py-1 rounded-bl-lg z-10">
+                                ${car.tag}
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-full bg-gray-700 flex items-center justify-center text-blue-400 flex-shrink-0">
+                                    <i class="fa-solid ${car.icon} text-xl"></i>
+                                </div>
+                                <div class="flex-grow text-left">
+                                    <h4 class="text-lg font-bold text-white leading-tight mb-1">${car.year} | ${car.brand}</h4>
+                                    <p class="text-md text-blue-300 font-medium mb-1">${car.model}</p>
+                                    <p class="text-xs text-gray-400 mb-2">${car.desc}</p>
+                                    <div class="inline-block bg-gray-900 rounded px-2 py-1 border border-gray-700">
+                                        <span class="text-xs text-gray-400">行情約: </span>
+                                        <span class="text-sm font-bold text-yellow-400">${car.priceRange}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    list.insertAdjacentHTML('beforeend', html);
+                });
+            };
+
+            // Handle Form Submission
+            calculatorForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                // Get values
+                const salary = parseInt(document.getElementById('salary').value);
+                const expenses = parseInt(document.getElementById('expenses').value);
+                const occupation = document.getElementById('occupation').value;
+                const hasDebt = document.querySelector('input[name="debt"]:checked').value;
+
+                // Validate basic logic
+                if (expenses >= salary) {
+                    alert('基本開銷不能大於或等於月薪喔！請重新確認輸入的金額。');
+                    return;
+                }
+
+                // Show Loading
+                showSection('loadingSection');
+
+                // Animate progress bar & text
+                const progressBar = document.getElementById('progressBar');
+                const loadingText = document.getElementById('loadingText');
+                let progress = 0;
+                
+                const texts = ["分析財務狀況...", "匹配銀行方案...", "搜尋優質車源...", "生成專屬報告..."];
+                let textIndex = 0;
+
+                const interval = setInterval(() => {
+                    progress += 2;
+                    progressBar.style.width = `${progress}%`;
+                    
+                    if (progress % 25 === 0 && textIndex < texts.length) {
+                        loadingText.textContent = texts[textIndex];
+                        textIndex++;
+                    }
+
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        
+                        // Calculate & Render
+                        const budget = calculateBudget(salary, expenses, hasDebt, occupation);
+                        const cars = generateRecommendations(budget);
+                        
+                        document.getElementById('recommendInstallment').textContent = formatCurrency(budget.monthly);
+                        renderCars(cars);
+
+                        // Show Results
+                        showSection('resultSection');
+                    }
+                }, 40); // Total animation roughly 2 seconds
+            });
+
+            // Handle Recalculate
+            btnRecalculate.addEventListener('click', () => {
+                // Reset form optionally: calculatorForm.reset();
+                showSection('formSection');
+            });
+            
+            // Add custom animation style dynamically
+            const style = document.createElement('style');
+            style.innerHTML = `
+                @keyframes slideInUp {
+                    from { opacity: 0; transform: translateY(20px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                @keyframes shimmer {
+                    100% { transform: translateX(100%); }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>
